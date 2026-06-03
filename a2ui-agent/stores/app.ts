@@ -218,9 +218,15 @@ export const useAppStore = create<AppState>((set, get) => ({
   cancelAgent: () => {
     const ctrl = get().abortController;
     if (ctrl) {
-      ctrl.abort();
-      set({ abortController: null, isAgentThinking: false, agentError: "已取消生成" });
+      ctrl.abort("用户取消");
     }
+    // 无论 AbortController 是否存在，都重置状态
+    set({
+      abortController: null,
+      isAgentThinking: false,
+      agentError: "已取消生成",
+      // 保留当前 surfaces——用户可以看到取消前的部分生成结果
+    });
   },
 
   // ---- A2UI ----
@@ -253,7 +259,5 @@ export const useAppStore = create<AppState>((set, get) => ({
     })),
 }));
 
-// 初始化：页面加载时拉取对话列表
-if (typeof window !== "undefined") {
-  useAppStore.getState().fetchConversationList();
-}
+// 注意：不再在模块加载时自动拉取对话列表。
+// 改为在 page.tsx 中确认用户已认证后再拉取，避免 401 错误。

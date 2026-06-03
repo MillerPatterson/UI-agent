@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { Drawer, Tabs, Table, Tag, Button, Typography, Space, Empty, Badge } from "antd";
+import { Drawer, Tabs, Table, Tag, Button, Typography, Space, Empty, Badge, Divider } from "antd";
 import {
   BugOutlined,
   ApiOutlined,
@@ -10,6 +10,7 @@ import {
   CheckCircleOutlined,
   CloseCircleOutlined,
   ReloadOutlined,
+  RobotOutlined,
 } from "@ant-design/icons";
 import { useAppStore } from "@/stores/app";
 
@@ -91,25 +92,48 @@ export function DebugPanel() {
 
   return (
     <>
-      <Button
-        type="text"
-        icon={<BugOutlined />}
-        onClick={() => setOpen(true)}
-        style={{
-          position: "fixed",
-          bottom: 16,
-          right: 16,
-          zIndex: 1000,
-          background: "rgba(0,0,0,0.75)",
-          color: "#fff",
-          borderRadius: 20,
-          height: 36,
-          fontSize: 12,
-          boxShadow: "0 2px 12px rgba(0,0,0,0.3)",
-        }}
-      >
-        调试
-      </Button>
+      {/* 浮动调试按钮 — 仅在右下角 */}
+      {agentError && (
+        <div
+          style={{
+            position: "fixed",
+            bottom: 16,
+            right: 16,
+            zIndex: 1000,
+            background: "#dc2626",
+            color: "#fff",
+            padding: "6px 14px",
+            borderRadius: 8,
+            fontSize: 12,
+            cursor: "pointer",
+            boxShadow: "0 2px 8px rgba(0,0,0,0.3)",
+          }}
+          onClick={() => setOpen(true)}
+        >
+          ⚠️ {agentError.slice(0, 30)}
+        </div>
+      )}
+      {!agentError && (
+        <Button
+          type="text"
+          icon={<BugOutlined />}
+          onClick={() => setOpen(true)}
+          style={{
+            position: "fixed",
+            bottom: 16,
+            right: 16,
+            zIndex: 1000,
+            background: "rgba(0,0,0,0.6)",
+            color: "#fff",
+            borderRadius: 20,
+            height: 32,
+            fontSize: 11,
+            boxShadow: "0 2px 8px rgba(0,0,0,0.2)",
+          }}
+        >
+          调试
+        </Button>
+      )}
 
       <Drawer
         title={
@@ -154,6 +178,70 @@ export function DebugPanel() {
                   pagination={{ pageSize: 30, size: "small" }}
                   scroll={{ x: 520 }}
                 />
+              ),
+            },
+            {
+              key: "ck",
+              label: (
+                <span>
+                  <RobotOutlined /> CopilotKit 状态
+                </span>
+              ),
+              children: (
+                <div style={{ display: "flex", flexDirection: "column", gap: 12, fontSize: 13 }}>
+                  <div>
+                    <Text strong>LLM Provider</Text>
+                    <Tag color="blue">aliyun / qwen-plus-latest</Tag>
+                  </div>
+                  <div>
+                    <Text strong>Runtime</Text>
+                    <Tag color="green">/api/copilotkit (本地)</Tag>
+                  </div>
+                  <div>
+                    <Text strong>useSingleEndpoint</Text>
+                    <Tag color="green">✅ 已启用</Tag>
+                  </div>
+                  <div>
+                    <Text strong>showDevConsole</Text>
+                    <Tag color="green">{process.env.NODE_ENV === "development" ? "✅ 开发模式可见" : "❌ 生产模式隐藏"}</Tag>
+                  </div>
+                  <div>
+                    <Text strong>Frontend Tools</Text>
+                    <Tag color="green">✅ get_client_info</Tag>
+                    <Tag color="green">✅ get_render_state</Tag>
+                    <Tag color="green">✅ save_user_info</Tag>
+                  </div>
+                  <div>
+                    <Text strong>Agent Context</Text>
+                    <Tag color="green">✅ 已注入（surfaces/对话/偏好）</Tag>
+                  </div>
+                  <div>
+                    <Text strong>Backend Tools</Text>
+                    <Tag color="blue">web_search</Tag>
+                    <Tag color="purple">generate_images</Tag>
+                    <Tag color="orange">get_weather</Tag>
+                    <Tag color="cyan">get_user_location</Tag>
+                  </div>
+                  <div>
+                    <Text strong>Search APIs</Text>
+                    <Tag color="green">Tavily 文本搜索 ✅</Tag>
+                    <Tag color="green">Pexels 图片搜索</Tag>
+                    <Tag color="blue">Qwen 知识补充</Tag>
+                  </div>
+                  <div>
+                    <Text strong>File Upload</Text>
+                    <Tag color="orange">⚠️ CopilotChat 内置附件（需启用）</Tag>
+                  </div>
+                  <div>
+                    <Text strong>Agent Runtime</Text>
+                    <Badge status={isAgentThinking ? "processing" : "default"} text={isAgentThinking ? "Running" : "Idle"} />
+                    {agentError && <Tag color="red" style={{ marginLeft: 8 }}>{agentError.slice(0, 40)}</Tag>}
+                  </div>
+                  <Divider style={{ margin: "4px 0" }} />
+                  <Text type="secondary" style={{ fontSize: 11 }}>
+                    服务端日志 → 切换到「服务端日志」tab 查看工具调用/API调用详情
+                  </Text>
+                </div>
               ),
             },
             {

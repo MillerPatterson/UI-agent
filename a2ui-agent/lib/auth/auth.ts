@@ -1,11 +1,33 @@
 import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
 import Credentials from "next-auth/providers/credentials";
+import { prisma } from "@/lib/db/prisma";
 
 export type UserRole = "user" | "admin";
 
-// 无数据库时的 mock 用户 ID（必须是合法 UUID 格式，否则 PostgreSQL UUID 列会拒绝）
-const MOCK_USER_ID = "00000000-0000-0000-0000-000000000001";
+// 开发环境 fallback 用户 ID
+const DEV_USER_ID = "00000000-0000-0000-0000-000000000001";
+
+/**
+ * 确保用户存在于数据库（不存在则创建）。
+ * 这是所有 API 操作的前置条件，防止 FK 约束违反。
+ */
+async function ensureUser(email: string, name: string, role: UserRole = "admin") {
+  try {
+    let user = await prisma.user.findUnique({ where: { email } });
+    if (!user) {
+      user = await prisma.user.create({
+        data: { email, name, role },
+      });
+      console.log("[auth] Created user:", user.id, email);
+    }
+    return { id: user.id, email: user.email, name: user.name, role: user.role as UserRole };
+  } catch (err) {
+    console.error("[auth] ensureUser failed:", err instanceof Error ? err.message : String(err));
+    // 数据库不可用时返回 null，让上层处理
+    return null;
+  }
+}
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   providers: [
@@ -32,31 +54,17 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
               const name =
                 (credentials as { name: string }).name || "Developer";
 
-              // 尝试数据库，失败则返回 mock user
-              if (process.env.DATABASE_URL) {
-                try {
-                  const { prisma } = await import("@/lib/db/prisma");
-                  let user = await prisma.user.findUnique({ where: { email } });
-                  if (!user) {
-                    user = await prisma.user.create({
-                      data: { email, name, role: "admin" },
-                    });
-                  }
-                  console.log("[auth] DB user found/created:", user.id);
-                  return {
-                    id: user.id,
-                    email: user.email,
-                    name: user.name,
-                    role: user.role as UserRole,
-                  };
-                } catch (err) {
-                  console.error("[auth] DB error, falling back to mock:", err);
-                }
+              // 尝试在数据库中创建/查找用户
+              const user = await ensureUser(email, name, "admin");
+              if (user) {
+                console.log("[auth] Dev login — DB user:", user.id);
+                return user;
               }
 
-              // 无数据库 mock 登录
+              // 数据库完全不可用时的最后手段
+              console.warn("[auth] Database unavailable, using fallback user ID");
               return {
-                id: MOCK_USER_ID,
+                id: DEV_USER_ID,
                 email,
                 name,
                 role: "admin" as UserRole,

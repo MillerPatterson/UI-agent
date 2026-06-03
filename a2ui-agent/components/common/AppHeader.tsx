@@ -2,7 +2,8 @@
 
 import React from "react";
 import { Layout, Button, Avatar, Dropdown, Typography, Space, Badge } from "antd";
-import { LogoutOutlined, MenuFoldOutlined, MenuUnfoldOutlined, UserOutlined } from "@ant-design/icons";
+import { LogoutOutlined, MenuFoldOutlined, MenuUnfoldOutlined, UserOutlined, IdcardOutlined } from "@ant-design/icons";
+import { useRouter } from "next/navigation";
 import { signOut } from "next-auth/react";
 import { useAppStore } from "@/stores/app";
 
@@ -20,10 +21,17 @@ interface AppHeaderProps {
 export function AppHeader({ user }: AppHeaderProps) {
   const sidebarOpen = useAppStore((s) => s.sidebarOpen);
   const toggleSidebar = useAppStore((s) => s.toggleSidebar);
+  const router = useRouter();
 
   const userMenuItems = [
     { key: "email", label: user.email, disabled: true },
     { type: "divider" as const },
+    {
+      key: "profile",
+      label: "个人中心",
+      icon: <IdcardOutlined />,
+      onClick: () => router.push("/profile"),
+    },
     {
       key: "logout",
       label: "退出登录",

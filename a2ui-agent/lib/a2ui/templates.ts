@@ -20,10 +20,10 @@ export const TEMPLATES: TemplateDef[] = [
     id: "analytics-dashboard",
     title: "数据仪表盘",
     emoji: "📊",
-    description: "指标卡片 + 趋势图 + 数据表格",
+    description: "一眼看懂业务全貌，KPI、趋势、明细三合一",
     category: "数据分析",
     prompt:
-      "用户选择了数据仪表盘模板。你需要：\n1. 先用 QuickActionRow 询问仪表盘类型，提供选项：销售数据、系统监控、财务概览、用户分析、自定义\n2. 用户选择后，追问风格偏好，提供选项：深色专业风、浅色企业风、极简浅色风\n3. 用户确认后，构造搜索 query：\"{类型} {业务} dashboard metrics\"（中英混合，如\"销售数据 dashboard metrics\"）\n4. 调用 web_search → 反馈状态 → 渲染。搜索 query 必须 ≥3 个词，不能直接把用户原话当 query。",
+      "数据仪表盘 — 展示KPI指标卡片、趋势图和数据表格的看板页面",
     styleHint: "浅色企业风，蓝色主调，卡片式布局",
     components: [
       { id: "root", component: "Column", children: ["title", "stats-row", "chart", "table"], gap: 20 },
@@ -60,10 +60,10 @@ export const TEMPLATES: TemplateDef[] = [
     id: "weather-dashboard",
     title: "天气看板",
     emoji: "🌤",
-    description: "实时天气 + 温度趋势 + 逐小时预报",
+    description: "出门前看一眼，温度湿度风速紫外线全掌握",
     category: "数据分析",
     prompt:
-      "用户选择了天气看板模板。你需要：\n1. 先调用 get_user_location 获取用户位置。如果成功，用该城市；如果失败，用 QuickActionRow 询问城市，提供选项：北京、上海、广州、深圳、其他\n2. 追问关注哪些气象指标，提供选项：温度+湿度、风速+气压、紫外线+空气质量、全部指标\n3. 确认城市和指标后，调用 get_weather（不是 web_search！天气数据来自 get_weather tool）\n4. 根据天气数据生成面板。不需要 web_search，用 get_weather 返回的真实数据填充。",
+      "天气看板 — 实时温度、湿度、风速、紫外线指数和未来预报",
     styleHint: "浅色清新风，橙蓝渐变，卡片式气象指标",
     components: [
       { id: "root", component: "Column", children: ["title", "stats-row", "chart", "timeline"], gap: 20 },
@@ -96,10 +96,10 @@ export const TEMPLATES: TemplateDef[] = [
     id: "realtime-dashboard",
     title: "监控大屏",
     emoji: "📡",
-    description: "深色主题 + 实时指标 + 进度条 + 告警时间线",
+    description: "服务器、API、数据库——实时状态尽收眼底",
     category: "数据分析",
     prompt:
-      "用户选择了实时监控大屏模板。你需要：\n1. 先用 QuickActionRow 询问监控对象类型，提供选项：服务器集群、API 网关、数据库、CDN 节点、自定义\n2. 追问关键指标偏好，提供选项：QPS+延迟、CPU+内存、错误率+可用性、全部指标\n3. 用户确认后，构造搜索 query：\"{监控对象} monitoring dashboard real-time\"（中英混合）\n4. 调用 web_search → 反馈状态 → 生成深色主题监控面板。搜索 query 必须 ≥3 个词。",
+      "监控大屏 — 深色主题，实时展示服务器QPS、延迟、CPU等系统指标",
     styleHint: "深色大屏风，青蓝强调色，数字滚动动画",
     components: [
       { id: "root", component: "Column", children: ["title", "global-stats", "main-row", "alerts"], gap: 20 },
@@ -146,10 +146,10 @@ export const TEMPLATES: TemplateDef[] = [
     id: "product-showcase",
     title: "产品展示页",
     emoji: "🛍",
-    description: "图片轮播 + 产品描述 + 购买按钮",
+    description: "产品大图轮播，亮点一目了然，下单只需一键",
     category: "电商与内容",
     prompt:
-      "用户选择了产品展示页模板。你需要：\n1. 先用 QuickActionRow 询问产品类型，提供选项：数码电子、服装时尚、美妆护肤、食品饮料、运动户外、其他\n2. 追问视觉风格偏好，提供选项：极简白色风、深色科技风、温暖暖色风、渐变潮流风\n3. 用户确认后，构造搜索 query：\"{产品类型} 产品展示 product photography\"（中英混合，如\"数码电子 产品展示 electronics product photography\"）\n4. 调用 web_search → 反馈状态 → 渲染。图片必须 ≥3 张用于 Carousel，文本用于产品描述 RichText（≥150 字）。",
+      "产品展示页 — 大图轮播+产品描述+购买按钮的电商展示页面",
     styleHint: "极简白色背景，大图轮播突出",
     components: [
       { id: "root", component: "Column", children: ["carousel", "info-card", "actions"], gap: 20 },
@@ -182,10 +182,10 @@ export const TEMPLATES: TemplateDef[] = [
     id: "recipe-detail",
     title: "图文内容页",
     emoji: "📰",
-    description: "头图 + 富文本 + 信息卡片 + 操作按钮",
+    description: "头图吸睛，正文有料，读者来了就不想走",
     category: "电商与内容",
     prompt:
-      "用户选择了图文内容页模板。你需要：\n1. 先用 QuickActionRow 询问内容类型，提供选项：菜谱教程、旅行攻略、产品评测、技术文章、新闻资讯、其他\n2. 追问色调偏好，提供选项：温暖暖色、清新冷色、黑白极简、活力彩色\n3. 用户确认后，构造搜索 query：\"{内容主题} 图文 content article\"（中英混合，如\"川菜教程 图文 food recipe\"）\n4. 调用 web_search → 反馈状态 → 渲染。RichText 必须 ≥150 字，Carousel 至少 2 张图。",
+      "图文内容页 — 头图+富文本正文+信息卡片的文章/攻略页面",
     styleHint: "温暖暖色调，卡片式布局，图片突出",
     components: [
       { id: "root", component: "Column", children: ["carousel", "info-card", "details", "actions"], gap: 20 },
@@ -226,10 +226,10 @@ export const TEMPLATES: TemplateDef[] = [
     id: "register-form",
     title: "用户注册表单",
     emoji: "📝",
-    description: "完整表单 + 输入验证 + 协议确认",
+    description: "字段齐全、校验到位、一键提交——注册本该这么简单",
     category: "表单",
     prompt:
-      "用户选择了注册表单模板。你需要：\n1. 先用 QuickActionRow 询问表单用途，提供选项：用户注册、活动报名、信息登记、订阅 newsletter、其他\n2. 追问布局偏好，提供选项：居中卡片式、全宽式、分步式（多步骤）\n3. 根据用途确定需要的字段（注册用：用户名+邮箱+密码+确认密码；报名用：姓名+手机+公司+备注）\n4. 简单表单无需搜索，直接生成。不要编造公司名或默认值。",
+      "注册表单 — 含用户名、邮箱、密码、确认密码和协议勾选",
     styleHint: "浅色表单风，居中白色卡片，品牌蓝按钮",
     components: [
       { id: "root", component: "Form", children: ["title", "username", "email", "password", "confirm", "agree", "register-btn"], title: "创建账号" },
@@ -247,10 +247,10 @@ export const TEMPLATES: TemplateDef[] = [
     id: "survey-form",
     title: "调查问卷",
     emoji: "📋",
-    description: "评分 + 选择题 + 开放题 + 提交",
+    description: "评分、选择、填空——三种题型随心搭配，收集真实反馈",
     category: "表单",
     prompt:
-      "用户选择了调查问卷模板。你需要：\n1. 先用 QuickActionRow 询问调查主题，提供选项：产品满意度、服务评价、员工反馈、市场调研、活动反馈、其他\n2. 追问需要的问题类型组合，提供选项：评分+选择+填空（完整）、仅评分+选择（快速）、仅选择（极简）\n3. 确认后直接生成问卷。简单表单无需搜索，用用户确认的主题定制问题和选项文字。",
+      "调查问卷 — 评分题+选择题+开放题组合的反馈收集表单",
     styleHint: "浅色问卷风，星评分突出，温暖引导语",
     components: [
       { id: "root", component: "Form", children: ["title", "q1", "q2", "q3", "q4", "submit-btn"], title: "问卷调查" },
@@ -269,10 +269,10 @@ export const TEMPLATES: TemplateDef[] = [
     id: "crud",
     title: "数据管理后台",
     emoji: "🗄",
-    description: "搜索栏 + 数据表格 + 标签筛选 + 操作",
+    description: "搜得到、筛得准、改得了——数据再多也不乱",
     category: "数据管理",
     prompt:
-      "用户选择了数据管理后台模板。你需要：\n1. 先用 QuickActionRow 询问数据类型，提供选项：产品/商品、用户/客户、订单/交易、内容/文章、项目/任务、其他\n2. 追问视图偏好，提供选项：表格视图、卡片视图、列表视图\n3. 用户确认后，构造搜索 query：\"{数据类型} 管理后台 data management\"（中英混合）\n4. 调用 web_search → 反馈状态 → 渲染。Table 必须 ≥6 行，每行数据真实感强。",
+      "数据管理后台 — 搜索栏+数据表格+标签筛选+新增按钮",
     styleHint: "浅色管理风，紧凑表格布局，标签筛选",
     components: [
       { id: "root", component: "Column", children: ["title", "toolbar", "tags", "table"], gap: 16 },
@@ -308,10 +308,10 @@ export const TEMPLATES: TemplateDef[] = [
     id: "finance-overview",
     title: "财务概览",
     emoji: "💰",
-    description: "收支图表 + 指标卡片 + 交易列表",
+    description: "收入支出明明白白，趋势一眼看穿，管钱不头疼",
     category: "数据管理",
     prompt:
-      "用户选择了财务概览面板模板。你需要：\n1. 先用 QuickActionRow 询问财务场景，提供选项：个人理财、企业财报、项目预算、投资组合、其他\n2. 追问时间范围，提供选项：本月、本季度、近半年、全年\n3. 追问风格偏好，提供选项：浅色金融风、深色专业风、极简数据风\n4. 用户确认后，构造搜索 query：\"{场景} 财务数据 financial overview\"（中英混合）。调用 web_search → 反馈状态 → 渲染。不要编造公司名和具体金额数字。",
+      "财务概览面板 — 收支统计卡片+月度趋势图+交易记录列表",
     styleHint: "浅色金融风，绿色增长指标，专业严谨",
     components: [
       { id: "root", component: "Column", children: ["title", "stats-row", "chart", "divider", "section-title", "table"], gap: 20 },
@@ -358,10 +358,10 @@ export const TEMPLATES: TemplateDef[] = [
     id: "media-landing",
     title: "产品落地页",
     emoji: "🚀",
-    description: "Hero 区 + 特性介绍 + CTA 按钮",
+    description: "第一屏就抓住眼球，三秒说清产品价值，转化自然来",
     category: "营销",
     prompt:
-      "用户选择了产品落地页模板。你需要：\n1. 先用 QuickActionRow 询问产品/服务类型，提供选项：SaaS 工具、电商产品、咨询服务、教育培训、App 下载、其他\n2. 追问核心卖点方向（选 1-2 个），提供选项：高性能、低成本、易上手、安全可靠、团队协作\n3. 追问视觉风格，提供选项：现代企业风+渐变 Hero、极简白色风、深色科技风\n4. 用户确认后，构造搜索 query：\"{产品类型} landing page hero {卖点关键词}\"（中英混合，如\"SaaS 工具 landing page hero performance\"）\n5. 调用 web_search → 反馈状态 → 渲染。Hero 区 RichText ≥150 字，包含 3 个 Statistic 指标。",
+      "产品落地页 — Hero区+特性卡片+FAQ+CTA按钮的营销页面",
     styleHint: "现代企业风，渐变 Hero 区，深色 CTA 按钮",
     components: [
       { id: "root", component: "Column", children: ["hero", "features", "faq", "cta"], gap: 24 },
@@ -394,10 +394,10 @@ export const TEMPLATES: TemplateDef[] = [
     id: "user-profile",
     title: "个人主页",
     emoji: "👤",
-    description: "头像 + 统计卡片 + 可展开详情",
+    description: "你是谁、做过什么、大家怎么看你——一个页面说清楚",
     category: "社交与协作",
     prompt:
-      "用户选择了个人主页模板。你需要：\n1. 先用 QuickActionRow 询问主页用途，提供选项：个人简介、作品集展示、团队介绍、品牌主页、其他\n2. 追问色调偏好，提供选项：浅色社交风、深色简约风、暖色温馨风、品牌定制色\n3. 追问需要展示的信息模块，提供选项：头像+简介+统计、头像+简介+统计+详细资料、完整展示（含技能标签）\n4. 简单个人主页无需搜索，直接生成。头像用 Avatar 组件，统计用 Statistic 组件，详细资料用 CollapsibleSection。",
+      "个人主页 — 头像+个人简介+统计数据+详细资料可展开",
     styleHint: "浅色社交风，圆形头像，统计数字突出",
     components: [
       { id: "root", component: "Column", children: ["profile-card", "details"], gap: 16 },
@@ -427,10 +427,10 @@ export const TEMPLATES: TemplateDef[] = [
     id: "project-kanban",
     title: "任务看板",
     emoji: "📌",
-    description: "三列看板 + 任务卡片 + 优先级标签",
+    description: "待办、进行中、已完成——拖拽即更新，进度不失控",
     category: "社交与协作",
     prompt:
-      "用户选择了任务看板模板。你需要：\n1. 先用 QuickActionRow 询问看板用途，提供选项：软件研发、内容制作、活动筹备、销售跟进、自定义\n2. 追问需要哪些状态列，提供选项：待办→进行中→已完成（经典三列）、待办→进行中→审核→已完成（四列）、自定义\n3. 追问是否需要优先级标签，提供选项：需要（高/中/低）、不需要\n4. 简单看板无需搜索，直接生成。每列至少 2 张任务卡片，用 Tag 区分优先级，用 StatusBadge 显示列状态。",
+      "任务看板 — 待办/进行中/已完成三列+优先级标签",
     styleHint: "浅色看板风，三列布局，颜色标签区分优先级",
     components: [
       { id: "root", component: "Column", children: ["title", "board"], gap: 20 },

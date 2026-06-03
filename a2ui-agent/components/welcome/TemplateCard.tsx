@@ -38,15 +38,16 @@ export function TemplateCard({
           {/* 左侧 emoji 图标 */}
           <div
             style={{
-              width: 44,
-              height: 44,
-              borderRadius: 10,
-              background: "linear-gradient(135deg, #f0f4ff, #ede9fe)",
+              width: 48,
+              height: 48,
+              borderRadius: 12,
+              background: "linear-gradient(135deg, #eff6ff, #f0f4ff, #ede9fe)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
               flexShrink: 0,
-              fontSize: 22,
+              fontSize: 26,
+              boxShadow: "0 2px 8px rgba(59,130,246,0.08)",
             }}
           >
             {template.emoji}
@@ -65,14 +66,14 @@ export function TemplateCard({
               {template.description}
             </Text>
             <Tag
-              color="blue"
               style={{
                 fontSize: 10,
-                borderRadius: 5,
-                background: "#eff6ff",
-                border: "none",
+                borderRadius: 6,
+                background: "linear-gradient(135deg, #eff6ff, #f0f4ff)",
+                border: "1px solid #bfdbfe",
                 color: "#3b82f6",
                 lineHeight: "18px",
+                fontWeight: 500,
               }}
             >
               {template.category}

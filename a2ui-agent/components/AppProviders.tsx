@@ -15,8 +15,9 @@ const antdTheme = {
   token: {
     colorPrimary: "#3b82f6",
     borderRadius: 10,
+    fontSize: 14,
     fontFamily:
-      "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
+      "-apple-system, BlinkMacSystemFont, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', 'Inter', 'Segoe UI', Roboto, sans-serif",
   },
 };
 
@@ -26,6 +27,14 @@ export default function AppProviders({ children }: { children: React.ReactNode }
       <AntdRegistry>
         <ConfigProvider theme={antdTheme} locale={zhCN}>
           <AntApp>
+            {/*
+              CopilotKit 功能成本说明：
+              ✅ FREE: runtimeUrl(本地), useSingleEndpoint, renderActivityMessages, showDevConsole
+              ✅ FREE: useFrontendTool, useAgentContext, useAgent, CopilotChat, threadId
+              💰 PAID: CopilotKit Cloud (Intelligence Platform) — threads持久化/云端管理
+              💰 PAID: LLM API — DeepSeek/DashScope 按 token 计费
+              💰 PAID: Tavily Search API — 免费层 1000次/月
+            */}
             <CopilotKitProvider
               runtimeUrl="/api/copilotkit"
               useSingleEndpoint={true}

@@ -1,15 +1,15 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef } from "react";
-import { Layout, Button, List, Popconfirm, Badge, Typography, message } from "antd";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { Layout, Button, List, Popconfirm, Badge, Typography, Spin, App } from "antd";
 import {
   PlusOutlined,
   InboxOutlined,
   MessageOutlined,
+  CloseCircleOutlined,
 } from "@ant-design/icons";
 import { CopilotChat } from "@copilotkitnext/react";
-import { useCopilotKit } from "@copilotkitnext/react";
-import { useAgent } from "@copilotkitnext/react";
+import { useCopilotKit, useAgent } from "@copilotkitnext/react";
 import { useConversation } from "@/hooks/useConversation";
 import { useAppStore } from "@/stores/app";
 
@@ -22,9 +22,16 @@ export function LeftPanel() {
   const setPendingPrompt = useAppStore((s) => s.setPendingPrompt);
   const createConversation = useAppStore((s) => s.createConversation);
   const currentConversationDetail = useAppStore((s) => s.currentConversationDetail);
+  const cancelAgent = useAppStore((s) => s.cancelAgent);
+  const isAgentThinking = useAppStore((s) => s.isAgentThinking);
+  const agentError = useAppStore((s) => s.agentError);
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const submitRef = useRef(false);
 
   const { copilotkit } = useCopilotKit();
   const { agent } = useAgent({ agentId: "default" });
+  const { message: msgApi } = App.useApp();
 
   const {
     conversations,
@@ -35,34 +42,48 @@ export function LeftPanel() {
     archive: archiveConv,
   } = useConversation();
 
-  // 防止重复注入历史消息
   const injectedConvId = useRef<string | null>(null);
 
+  // ---- 新建对话 ----
   const handleNewConversation = useCallback(async () => {
-    injectedConvId.current = null; // 新对话不需要注入历史
-    const conv = await createConv("新对话");
-    if (conv) message.success("已创建新对话");
-  }, [createConv]);
+    if (isSubmitting || submitRef.current) return;
+    submitRef.current = true;
+    setIsSubmitting(true);
+    try {
+      injectedConvId.current = null;
+      const conv = await createConv("新对话");
+      if (conv) {
+        msgApi.success("已创建新对话");
+      } else {
+        msgApi.error("创建失败，请检查后端服务");
+      }
+    } catch {
+      msgApi.error("网络错误，请稍后重试");
+    } finally {
+      setIsSubmitting(false);
+      setTimeout(() => { submitRef.current = false; }, 500);
+    }
+  }, [createConv, isSubmitting]);
 
+  // ---- 选择对话 ----
   const handleSelectConversation = useCallback(
     (id: string) => {
-      injectedConvId.current = null; // 将在 useEffect 中处理注入
+      injectedConvId.current = null;
       loadConv(id);
     },
     [loadConv],
   );
 
-  // 历史消息注入：切换对话后，将 API 加载的历史消息注入 CopilotKit agent
+  // ---- 历史消息注入 ----
   useEffect(() => {
     if (!currentId) return;
-    if (injectedConvId.current === currentId) return; // 已注入过
+    if (injectedConvId.current === currentId) return;
 
     const messages = currentConversationDetail?.messages;
     if (!messages || messages.length === 0) return;
 
-    // 等待 CopilotChat 因 key/threadId 变化而重新挂载
     const timer = setTimeout(() => {
-      if (injectedConvId.current === currentId) return; // 双重检查
+      if (injectedConvId.current === currentId) return;
 
       let injected = 0;
       for (const m of messages) {
@@ -77,55 +98,81 @@ export function LeftPanel() {
 
       if (injected > 0) {
         injectedConvId.current = currentId;
-        console.log(`[LeftPanel] 已注入 ${injected} 条历史消息到对话 ${currentId}`);
       }
     }, 150);
 
     return () => clearTimeout(timer);
   }, [currentId, currentConversationDetail, agent]);
 
+  // ---- 归档对话 ----
   const handleArchiveConversation = useCallback(
     async (id: string) => {
       await archiveConv(id);
-      message.success("已归档对话");
+      msgApi.success("已归档对话");
     },
     [archiveConv],
   );
 
-  // 模板点击 → 创建新对话 → 通过 CopilotKit API 发送消息 → 自动生成
+  // ---- 取消 Agent ----
+  const handleCancel = useCallback(() => {
+    cancelAgent();
+  }, [cancelAgent]);
+
+  // ---- 模板点击 → 创建对话 → 发送消息 ----
   useEffect(() => {
     if (!pendingPrompt) return;
+    if (submitRef.current) return;
 
     let cancelled = false;
+    submitRef.current = true;
 
     const send = async () => {
-      const conv = await createConversation(pendingPrompt.title);
-      if (!conv || cancelled) {
-        setPendingPrompt(null);
-        return;
-      }
-
-      // 等待 React 提交新 CopilotChat（key/threadId 更新）再发送
-      await new Promise((r) => setTimeout(r, 50));
-
-      if (cancelled) {
-        setPendingPrompt(null);
-        return;
-      }
-
-      const { prompt } = pendingPrompt;
-      setPendingPrompt(null);
-
-      agent.addMessage({
-        id: crypto.randomUUID(),
-        role: "user",
-        content: prompt,
-      });
-
       try {
-        await copilotkit.runAgent({ agent });
-      } catch {
-        message.warning("生成启动失败，请在输入框中重试。");
+        msgApi.loading({ content: "正在创建对话...", key: "template", duration: 0 });
+
+        // 第一步：创建对话
+        const conv = await createConversation(pendingPrompt.title);
+        if (!conv) {
+          msgApi.error({ content: "创建对话失败，请检查后端服务", key: "template" });
+          setPendingPrompt(null);
+          return;
+        }
+        if (cancelled) { setPendingPrompt(null); return; }
+
+        msgApi.success({ content: "对话已创建，AI 正在思考...", key: "template", duration: 1 });
+
+        // 等待 CopilotChat 挂载
+        await new Promise((r) => setTimeout(r, 300));
+
+        if (cancelled) { setPendingPrompt(null); return; }
+
+        const { prompt } = pendingPrompt;
+        setPendingPrompt(null);
+
+        // 第二步：发送消息
+        agent.addMessage({
+          id: crypto.randomUUID(),
+          role: "user",
+          content: prompt,
+        });
+
+        // 第三步：启动 Agent（添加超时保护）
+        const AGENT_TIMEOUT = 120000; // 2 分钟
+        const timeoutPromise = new Promise((_, reject) =>
+          setTimeout(() => reject(new Error("AI 响应超时，请检查 API 配置或网络连接")), AGENT_TIMEOUT)
+        );
+        await Promise.race([
+          copilotkit.runAgent({ agent }),
+          timeoutPromise,
+        ]);
+      } catch (err) {
+        if (!cancelled) {
+          const msg = err instanceof Error ? err.message : "未知错误";
+          msgApi.error({ content: msg.slice(0, 80), key: "template", duration: 5 });
+          // 同时设置 store 中的错误，让 CenterPanel 也显示
+          useAppStore.getState().setAgentError(msg.slice(0, 100));
+        }
+        setPendingPrompt(null);
       }
     };
 
@@ -133,8 +180,9 @@ export function LeftPanel() {
 
     return () => {
       cancelled = true;
+      setTimeout(() => { submitRef.current = false; }, 500);
     };
-  }, [pendingPrompt, setPendingPrompt, createConversation, agent, copilotkit]);
+  }, [pendingPrompt]);
 
   if (!sidebarOpen) return null;
 
@@ -150,13 +198,15 @@ export function LeftPanel() {
       }}
     >
       <div style={{ display: "flex", flexDirection: "column", height: "100%" }}>
+        {/* 顶部操作区 */}
         <div style={{ padding: "16px 12px 12px" }}>
           <Button
             type="primary"
             icon={<PlusOutlined />}
             block
             onClick={handleNewConversation}
-            loading={convLoading}
+            loading={convLoading || isSubmitting}
+            disabled={isAgentThinking}
             style={{
               background: "linear-gradient(135deg, #3b82f6, #6366f1)",
               border: "none",
@@ -169,8 +219,58 @@ export function LeftPanel() {
           >
             新建对话
           </Button>
+
+          {/* Agent 运行中 — 状态栏 */}
+          {isAgentThinking && (
+            <div style={{ marginTop: 8 }}>
+              <div
+                style={{
+                  padding: "8px 12px",
+                  background: "#fef3c7",
+                  borderRadius: 8,
+                  border: "1px solid #fcd34d",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 8,
+                }}
+              >
+                <span style={{ fontSize: 12, color: "#92400e", flex: 1 }}>
+                  <Spin size="small" style={{ marginRight: 6 }} />
+                  AI 正在生成...
+                </span>
+                <Button
+                  size="small"
+                  danger
+                  icon={<CloseCircleOutlined />}
+                  onClick={handleCancel}
+                  style={{ fontSize: 11, borderRadius: 6 }}
+                >
+                  取消
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {/* Agent 错误 */}
+          {agentError && (
+            <div
+              style={{
+                marginTop: 8,
+                padding: "8px 12px",
+                background: "#fee2e2",
+                borderRadius: 8,
+                border: "1px solid #fecaca",
+                fontSize: 12,
+                color: "#991b1b",
+              }}
+            >
+              {agentError}
+            </div>
+          )}
         </div>
 
+        {/* 对话列表 */}
         <List
           dataSource={conversations}
           locale={{ emptyText: "暂无对话记录" }}
@@ -252,6 +352,7 @@ export function LeftPanel() {
           )}
         />
 
+        {/* CopilotChat */}
         <div
           style={{
             borderTop: "1px solid var(--border-color, #e2e8f0)",
